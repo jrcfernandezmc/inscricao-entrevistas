@@ -24,12 +24,13 @@ input{font-size:19px;padding:13px;width:100%;box-sizing:border-box;border:1px so
 <body>
 <main>
 <h1>Inscrição para entrevistas</h1>
-<p class="msg">Escolha um horário disponível e informe o seu celular. Depois da confirmação, esse horário não ficará mais disponível para outras pessoas.</p>
+<p class="msg">Escolha um horário disponível e informe o nome completo de quem vai fazer a entrevista e o celular. Depois da confirmação, esse horário não ficará mais disponível para outras pessoas.</p>
 <div class="top-actions"><button class="secondary" onclick="document.getElementById('cancelar').scrollIntoView({behavior:'smooth'})">Precisa cancelar?</button></div>
 <div id="app" class="msg">Carregando horários...</div>
 <div class="card" id="cancelar">
 <h2>Precisa cancelar?</h2>
-<p class="msg">O cancelamento por esta página pode ser feito até um dia antes do horário escolhido. Informe o mesmo celular usado na escolha.</p>
+<p class="msg">O cancelamento por esta página pode ser feito até um dia antes do horário escolhido. Informe o mesmo nome e o mesmo celular usados na escolha.</p>
+<label>Nome completo de quem vai fazer a entrevista<input id="nome-cancelar" autocomplete="name"></label>
 <label>Celular<input id="cel-cancelar" type="tel" autocomplete="tel" inputmode="tel"></label>
 <br>
 <button id="btn-cancelar" class="secondary" onclick="cancelar()">Cancelar meu horário</button>
@@ -84,22 +85,24 @@ async function load(){
 }
 function choose(id,starts,loc){
   selected={id,starts,loc};
-  app.innerHTML=`<div class="card"><div class="slot"><strong>${fmt(starts)}</strong><br>${loc}</div><label>Celular<input id="cel" type="tel" autocomplete="tel" inputmode="tel"></label><br><button id="confirmar" onclick="confirmar()">Confirmar inscrição</button><br><br><button class="secondary" onclick="load()">Voltar aos horários</button><p id="erro" class="erro"></p></div>`;
-  document.getElementById('cel').focus();
+  app.innerHTML=`<div class="card"><div class="slot"><strong>${fmt(starts)}</strong><br>${loc}</div><label>Nome completo de quem vai fazer a entrevista<input id="nome" autocomplete="name"></label><label>Celular<input id="cel" type="tel" autocomplete="tel" inputmode="tel"></label><br><button id="confirmar" onclick="confirmar()">Confirmar inscrição</button><br><br><button class="secondary" onclick="load()">Voltar aos horários</button><p id="erro" class="erro"></p></div>`;
+  document.getElementById('nome').focus();
 }
 async function confirmar(){
+  const nome=document.getElementById('nome').value.trim();
   const cel=document.getElementById('cel').value.trim();
   const erro=document.getElementById('erro');
   const btn=document.getElementById('confirmar');
+  if(nome.split(/\s+/).filter(x=>x.length>1).length<2){erro.textContent='Informe o nome completo de quem vai fazer a entrevista.';return;}
   if(cel.replace(/\D/g,'').length<10){erro.textContent='Confira o celular informado.';return;}
   btn.disabled=true;btn.textContent='Confirmando...';
   try{
-    await rpc('book_slot_by_phone',{p_slot_id:selected.id,p_phone:cel});
-    app.innerHTML=`<div class="card"><h2>Inscrição confirmada</h2><p class="msg">${fmt(selected.starts)}<br>${selected.loc}</p><p class="msg">Obrigado. Guarde este dia e horário. Se precisar cancelar, use esta mesma página até um dia antes, informando o mesmo celular.</p></div>`;
+    await rpc('book_slot_by_phone_name',{p_slot_id:selected.id,p_phone:cel,p_full_name:nome});
+    app.innerHTML=`<div class="card"><h2>Inscrição confirmada</h2><p class="msg">${fmt(selected.starts)}<br>${selected.loc}</p><p class="msg">Obrigado. Guarde este dia e horário. Se precisar cancelar, use esta mesma página até um dia antes, informando o mesmo nome e celular.</p></div>`;
   }catch(e){
     const m=String(e.message||'');
     if(m.includes('JA_TEM_HORARIO')){
-      app.innerHTML='<div class="card"><h2>Você já tem um horário reservado</h2><p class="msg">Este celular já foi usado para escolher um horário. Se precisar trocar, responda ao e-mail que você recebeu.</p><button onclick="load()">Ver horários disponíveis</button></div>';
+      app.innerHTML='<div class="card"><h2>Você já tem um horário reservado</h2><p class="msg">Este nome e celular já foram usados para escolher um horário. Se precisar trocar, responda ao e-mail que você recebeu.</p><button onclick="load()">Ver horários disponíveis</button></div>';
     }else if(m.includes('HORARIO_OCUPADO')){
       app.innerHTML='<div class="card"><h2>Este horário acabou de ser preenchido</h2><p class="msg">Por favor, escolha outro horário.</p><button onclick="load()">Ver horários disponíveis</button></div>';
     }else{
@@ -109,21 +112,23 @@ async function confirmar(){
   }
 }
 async function cancelar(){
+  const nome=document.getElementById('nome-cancelar').value.trim();
   const cel=document.getElementById('cel-cancelar').value.trim();
   const msg=document.getElementById('msg-cancelar');
   const btn=document.getElementById('btn-cancelar');
+  if(nome.split(/\s+/).filter(x=>x.length>1).length<2){msg.textContent='Informe o nome completo de quem vai fazer a entrevista.';return;}
   if(cel.replace(/\D/g,'').length<10){msg.textContent='Confira o celular informado.';return;}
-  if(!cancelArmed){cancelArmed=true;btn.textContent='Clique novamente para confirmar o cancelamento';msg.textContent='Confira o celular e clique novamente para confirmar.';return;}
+  if(!cancelArmed){cancelArmed=true;btn.textContent='Clique novamente para confirmar o cancelamento';msg.textContent='Confira o nome e o celular e clique novamente para confirmar.';return;}
   cancelArmed=false;
   btn.disabled=true;btn.textContent='Cancelando...';msg.textContent='';
   try{
-    const r=await rpc('cancel_booking_by_phone',{p_phone:cel});
+    const r=await rpc('cancel_booking_by_phone_name',{p_phone:cel,p_full_name:nome});
     const s=Array.isArray(r)?r[0]:r;
     msg.textContent='Horário cancelado: '+(s?fmt(s.starts_at)+' — '+s.location:'')+'. Obrigado por avisar.';
     load();
   }catch(e){
     const m=String(e.message||'');
-    if(m.includes('SEM_AGENDAMENTO'))msg.textContent='Não encontramos agendamento para este celular. Confira o número informado.';
+    if(m.includes('SEM_AGENDAMENTO'))msg.textContent='Não encontramos agendamento para este nome e celular. Confira os dados informados.';
     else if(m.includes('CANCELAMENTO_TARDIO'))msg.textContent='O cancelamento por esta página só pode ser feito até um dia antes. Por favor, responda ao e-mail que você recebeu.';
     else msg.textContent='Não foi possível cancelar agora. Tente novamente em alguns minutos.';
   }finally{
