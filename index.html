@@ -6,31 +6,32 @@
 <title>Inscrição para entrevistas</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f4f6f8;color:#17212b;margin:0}
-main{max-width:760px;margin:auto;padding:24px}
-h1{font-size:32px}
-.card{background:#fff;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 2px 10px #0001}
-button{font-size:19px;padding:14px 18px;border:0;border-radius:12px;background:#14532d;color:#fff;cursor:pointer;width:100%}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:28px;margin:8px 0}
+.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 10px #0001}
+.slot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:8px 0}
+.slot-row button{width:auto;white-space:nowrap;padding:11px 18px}
+button{font-size:17px;padding:13px 16px;border:0;border-radius:12px;background:#14532d;color:#fff;cursor:pointer;width:100%}
 button:disabled{background:#999}
 button.secondary{background:#555}
 label{display:block;font-size:18px;margin:16px 0 6px}
 input{font-size:19px;padding:13px;width:100%;box-sizing:border-box;border:1px solid #aaa;border-radius:10px}
-.slot{font-size:21px;line-height:1.45}
-.msg{font-size:19px;line-height:1.5}
+.slot{font-size:18px;line-height:1.35}
+.msg{font-size:17px;line-height:1.45}
 .erro{color:#9b1c1c}
-.day{font-size:24px;margin:28px 0 4px}
+.day{font-size:21px;margin:20px 0 6px}
 .top-actions{margin:18px 0}
 </style>
 </head>
 <body>
 <main>
 <h1>Inscrição para entrevistas</h1>
-<p class="msg">Escolha um horário disponível e informe o nome completo de quem vai fazer a entrevista e o celular. Depois da confirmação, esse horário não ficará mais disponível para outras pessoas.</p>
-<div class="top-actions"><button class="secondary" onclick="document.getElementById('cancelar').scrollIntoView({behavior:'smooth'})">Precisa cancelar?</button></div>
+<p class="msg">Escolha um horário disponível.</p>
 <div id="app" class="msg">Carregando horários...</div>
 <div class="card" id="cancelar">
 <h2>Precisa cancelar?</h2>
-<p class="msg">O cancelamento por esta página pode ser feito até um dia antes do horário escolhido. Informe o mesmo nome e o mesmo celular usados na escolha.</p>
-<label>Nome completo de quem vai fazer a entrevista<input id="nome-cancelar" autocomplete="name"></label>
+<p class="msg">O cancelamento por esta página pode ser feito até um dia antes do horário escolhido. A remarcação não é automática: para remarcar, entre em contato com conexao@ibmorumbi.com.br. Informe o mesmo nome e o mesmo celular usados na escolha.</p>
+<label>Nome Completo<input id="nome-cancelar" autocomplete="name"></label>
 <label>Celular<input id="cel-cancelar" type="tel" autocomplete="tel" inputmode="tel"></label>
 <br>
 <button id="btn-cancelar" class="secondary" onclick="cancelar()">Cancelar meu horário</button>
@@ -76,7 +77,7 @@ async function load(){
     for(const s of uniqueSlots){
       const day=fmtDay(s.starts_at);
       if(day!==currentDay){currentDay=day;html+=`<h2 class="day">${day}</h2>`;}
-      html+=`<div class="card"><div class="slot">às ${fmtTime(s.starts_at)} — ${s.location}</div><br><button onclick="choose('${s.id}','${s.starts_at}','${s.location.replace(/'/g,"\'")}')">Escolher este horário</button></div>`;
+      html+=`<div class="card slot-row"><div class="slot">às ${fmtTime(s.starts_at)} — ${s.location}</div><button onclick="choose('${s.id}','${s.starts_at}','${s.location.replace(/'/g,"\'")}')">Escolher</button></div>`;
     }
     app.innerHTML=html;
   }catch(e){
@@ -85,7 +86,7 @@ async function load(){
 }
 function choose(id,starts,loc){
   selected={id,starts,loc};
-  app.innerHTML=`<div class="card"><div class="slot"><strong>${fmt(starts)}</strong><br>${loc}</div><label>Nome completo de quem vai fazer a entrevista<input id="nome" autocomplete="name"></label><label>Celular<input id="cel" type="tel" autocomplete="tel" inputmode="tel"></label><br><button id="confirmar" onclick="confirmar()">Confirmar inscrição</button><br><br><button class="secondary" onclick="load()">Voltar aos horários</button><p id="erro" class="erro"></p></div>`;
+  app.innerHTML=`<div class="card"><div class="slot"><strong>${fmt(starts)}</strong><br>${loc}</div><label>Nome Completo<input id="nome" autocomplete="name"></label><label>Celular<input id="cel" type="tel" autocomplete="tel" inputmode="tel"></label><br><button id="confirmar" onclick="confirmar()">Confirmar inscrição</button><br><br><button class="secondary" onclick="load()">Voltar aos horários</button><p id="erro" class="erro"></p></div>`;
   document.getElementById('nome').focus();
 }
 async function confirmar(){
