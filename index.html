@@ -17,14 +17,17 @@ input{font-size:19px;padding:13px;width:100%;box-sizing:border-box;border:1px so
 .slot{font-size:21px;line-height:1.45}
 .msg{font-size:19px;line-height:1.5}
 .erro{color:#9b1c1c}
+.day{font-size:24px;margin:28px 0 4px}
+.top-actions{margin:18px 0}
 </style>
 </head>
 <body>
 <main>
 <h1>Inscrição para entrevistas</h1>
 <p class="msg">Escolha um horário disponível e informe o seu celular. Depois da confirmação, esse horário não ficará mais disponível para outras pessoas.</p>
+<div class="top-actions"><button class="secondary" onclick="document.getElementById('cancelar').scrollIntoView({behavior:'smooth'})">Precisa cancelar?</button></div>
 <div id="app" class="msg">Carregando horários...</div>
-<div class="card">
+<div class="card" id="cancelar">
 <h2>Precisa cancelar?</h2>
 <p class="msg">O cancelamento por esta página pode ser feito até um dia antes do horário escolhido. Informe o mesmo celular usado na escolha.</p>
 <label>Celular<input id="cel-cancelar" type="tel" autocomplete="tel" inputmode="tel"></label>
@@ -51,11 +54,28 @@ function fmt(iso){
   const p=n=>String(n).padStart(2,'0');
   return `${dias[d.getDay()]}, ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}, às ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+function fmtDay(iso){
+  const d=new Date(iso);
+  const dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  const p=n=>String(n).padStart(2,'0');
+  return `${dias[d.getDay()]}, ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+function fmtTime(iso){
+  const d=new Date(iso);
+  const p=n=>String(n).padStart(2,'0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 async function load(){
   try{
     const slots=await rpc('list_free_slots');
     if(!slots.length){app.innerHTML='<div class="card">Não há horários disponíveis no momento.</div>';return;}
-    app.innerHTML=slots.map(s=>`<div class="card"><div class="slot">${fmt(s.starts_at)}<br>${s.location}</div><br><button onclick="choose('${s.id}','${s.starts_at}','${s.location.replace(/'/g,"\\'")}')">Escolher este horário</button></div>`).join('');
+    let html='';let currentDay='';
+    for(const s of slots){
+      const day=fmtDay(s.starts_at);
+      if(day!==currentDay){currentDay=day;html+=`<h2 class="day">${day}</h2>`;}
+      html+=`<div class="card"><div class="slot">às ${fmtTime(s.starts_at)}<br>${s.location}</div><br><button onclick="choose('${s.id}','${s.starts_at}','${s.location.replace(/'/g,"\'")}')">Escolher este horário</button></div>`;
+    }
+    app.innerHTML=html;
   }catch(e){
     app.innerHTML='<div class="card">Não foi possível carregar os horários. Tente novamente em alguns minutos.</div>';
   }
