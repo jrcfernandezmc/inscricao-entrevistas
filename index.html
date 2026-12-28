@@ -38,6 +38,7 @@ const SUPABASE_URL='https://lcraucvaagxpeueqmwtt.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_goqEPa7U23InCT4ICoGD4g_8eX_MF5n';
 const app=document.getElementById('app');
 let selected=null;
+let cancelArmed=false;
 async function rpc(name,body={}){
   const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const data=await r.json().catch(()=>null);
@@ -90,7 +91,8 @@ async function cancelar(){
   const msg=document.getElementById('msg-cancelar');
   const btn=document.getElementById('btn-cancelar');
   if(cel.replace(/\D/g,'').length<10){msg.textContent='Confira o celular informado.';return;}
-  if(!confirm('Confirma o cancelamento do horário reservado para este celular?'))return;
+  if(!cancelArmed){cancelArmed=true;btn.textContent='Clique novamente para confirmar o cancelamento';msg.textContent='Confira o celular e clique novamente para confirmar.';return;}
+  cancelArmed=false;
   btn.disabled=true;btn.textContent='Cancelando...';msg.textContent='';
   try{
     const r=await rpc('cancel_booking_by_phone',{p_phone:cel});
