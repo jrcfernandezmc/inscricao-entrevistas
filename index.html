@@ -75,7 +75,7 @@ async function load(){
     for(const s of uniqueSlots){
       const day=fmtDay(s.starts_at);
       if(day!==currentDay){currentDay=day;html+=`<h2 class="day">${day}</h2>`;}
-      html+=`<div class="card"><div class="slot">às ${fmtTime(s.starts_at)}<br>${s.location}</div><br><button onclick="choose('${s.id}','${s.starts_at}','${s.location.replace(/'/g,"\'")}')">Escolher este horário</button></div>`;
+      html+=`<div class="card"><div class="slot">às ${fmtTime(s.starts_at)} — ${s.location}</div><br><button onclick="choose('${s.id}','${s.starts_at}','${s.location.replace(/'/g,"\'")}')">Escolher este horário</button></div>`;
     }
     app.innerHTML=html;
   }catch(e){
