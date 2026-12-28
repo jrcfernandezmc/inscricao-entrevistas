@@ -9,7 +9,7 @@ body{font-family:Arial,sans-serif;background:#f4f6f8;color:#17212b;margin:0}
 main{max-width:760px;margin:auto;padding:16px}
 h1{font-size:28px;margin:8px 0}
 .card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 2px 10px #0001}
-.slot-row{display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:10px 12px;margin:8px 0}
+.slot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin:8px 0}
 .slot-row button{width:auto;white-space:nowrap;padding:11px 18px}
 button{font-size:17px;padding:13px 16px;border:0;border-radius:12px;background:#14532d;color:#fff;cursor:pointer;width:100%}
 button:disabled{background:#999}
@@ -30,11 +30,11 @@ input{font-size:19px;padding:13px;width:100%;box-sizing:border-box;border:1px so
 <div id="app" class="msg">Carregando horários...</div>
 <div class="card" id="cancelar">
 <h2>Precisa cancelar?</h2>
-<p class="msg">O cancelamento por esta página pode ser feito até um dia antes do horário escolhido. A remarcação não é automática: para remarcar, entre em contato com conexao@ibmorumbi.com.br. Informe o mesmo nome e o mesmo celular usados na escolha.</p>
+<p class="msg">O cancelamento por esta página pode ser feito até 2 dias antes do horário escolhido. A remarcação não é automática: para remarcar, entre em contato com conexao@ibmorumbi.com.br. Informe o mesmo nome e o mesmo celular usados na escolha e, em seguida, clique em <strong>Cancelar meu agendamento</strong>.</p>
 <label>Nome Completo<input id="nome-cancelar" autocomplete="name"></label>
 <label>Celular<input id="cel-cancelar" type="tel" autocomplete="tel" inputmode="tel"></label>
 <br>
-<button id="btn-cancelar" class="secondary" onclick="cancelar()">Cancelar meu horário</button>
+<button id="btn-cancelar" class="secondary" onclick="cancelar()">Cancelar meu agendamento</button>
 <p id="msg-cancelar" class="msg"></p>
 </div>
 </main>
@@ -99,7 +99,7 @@ async function confirmar(){
   btn.disabled=true;btn.textContent='Confirmando...';
   try{
     await rpc('book_slot_by_phone_name',{p_slot_id:selected.id,p_phone:cel,p_full_name:nome});
-    app.innerHTML=`<div class="card"><h2>Inscrição confirmada</h2><p class="msg">${fmt(selected.starts)}<br>${selected.loc}</p><p class="msg">Obrigado. Guarde este dia e horário. Se precisar cancelar, use esta mesma página até um dia antes, informando o mesmo nome e celular.</p></div>`;
+    app.innerHTML=`<div class="card"><h2>Inscrição confirmada</h2><p class="msg">${fmt(selected.starts)}<br>${selected.loc}</p><p class="msg">Obrigado. Guarde este dia e horário. Se precisar cancelar, use esta mesma página até 2 dias antes, informando o mesmo nome e celular.</p></div>`;
   }catch(e){
     const m=String(e.message||'');
     if(m.includes('JA_TEM_HORARIO')){
@@ -130,10 +130,10 @@ async function cancelar(){
   }catch(e){
     const m=String(e.message||'');
     if(m.includes('SEM_AGENDAMENTO'))msg.textContent='Não encontramos agendamento para este nome e celular. Confira os dados informados.';
-    else if(m.includes('CANCELAMENTO_TARDIO'))msg.textContent='O cancelamento por esta página só pode ser feito até um dia antes. Por favor, responda ao e-mail que você recebeu.';
+    else if(m.includes('CANCELAMENTO_TARDIO'))msg.textContent='O cancelamento por esta página só pode ser feito até 2 dias antes. Por favor, responda ao e-mail que você recebeu.';
     else msg.textContent='Não foi possível cancelar agora. Tente novamente em alguns minutos.';
   }finally{
-    btn.disabled=false;btn.textContent='Cancelar meu horário';
+    btn.disabled=false;btn.textContent='Cancelar meu agendamento';
   }
 }
 load();
