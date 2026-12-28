@@ -69,8 +69,10 @@ async function load(){
   try{
     const slots=await rpc('list_free_slots');
     if(!slots.length){app.innerHTML='<div class="card">Não há horários disponíveis no momento.</div>';return;}
+    const seen=new Set();
+    const uniqueSlots=slots.filter(s=>{const k=s.starts_at+'|'+s.location;if(seen.has(k))return false;seen.add(k);return true;});
     let html='';let currentDay='';
-    for(const s of slots){
+    for(const s of uniqueSlots){
       const day=fmtDay(s.starts_at);
       if(day!==currentDay){currentDay=day;html+=`<h2 class="day">${day}</h2>`;}
       html+=`<div class="card"><div class="slot">às ${fmtTime(s.starts_at)}<br>${s.location}</div><br><button onclick="choose('${s.id}','${s.starts_at}','${s.location.replace(/'/g,"\'")}')">Escolher este horário</button></div>`;
